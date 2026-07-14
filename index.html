@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>DJI Matrice 350 RTK 飞行事故分析报告</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; line-height: 1.7; color: #222; background: #f0f0f0; max-width: 960px; margin: 0 auto; padding: 20px; }
+  .cover { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: white; padding: 50px 40px; text-align: center; border-radius: 10px; margin-bottom: 30px; }
+  .cover h1 { font-size: 26px; margin-bottom: 8px; }
+  .cover h2 { font-size: 14px; color: #ff6b6b; font-weight: normal; margin-bottom: 8px; line-height: 1.8; word-wrap: break-word; overflow-wrap: break-word; white-space: normal; }
+  .cover .verdict { display: inline-block; background: #e74c3c; color: white; padding: 14px 36px; border-radius: 8px; font-size: 20px; font-weight: bold; margin-top: 20px; letter-spacing: 2px; }
+  .cover .meta { font-size: 12px; color: #999; margin-top: 15px; }
+  h2 { color: #1a1a2e; border-bottom: 3px solid #e74c3c; padding-bottom: 6px; margin: 35px 0 15px; font-size: 18px; }
+  h3 { color: #333; margin: 20px 0 10px; font-size: 16px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+  .card { background: white; border-radius: 6px; padding: 14px; border-left: 4px solid #4ecdc4; }
+  .card.w { border-left-color: #f39c12; }
+  .card.c { border-left-color: #e74c3c; background: #fff5f5; }
+  .card .lab { font-size: 11px; color: #999; margin-bottom: 3px; }
+  .card .val { font-size: 17px; font-weight: bold; }
+  .card .val.red { color: #e74c3c; }
+  .card .val.green { color: #27ae60; }
+  .card .unit { font-size: 12px; color: #999; }
+  .card .sub { font-size: 12px; color: #666; margin-top: 3px; }
+  table { width: 100%; border-collapse: collapse; margin: 12px 0; background: white; border-radius: 6px; }
+  th { background: #1a1a2e; color: white; font-size: 12px; padding: 8px 10px; }
+  td { font-size: 13px; padding: 8px 10px; border-bottom: 1px solid #eee; }
+  tr.hl { background: #fff5f5; }
+  tr.hl2 { background: #fff8e1; }
+  tr.hl-cancel { background: #f0f0f0; text-decoration: none; }
+  .tl { margin: 15px 0; }
+  .tl-item { display: flex; margin-bottom: 12px; }
+  .tl-item .t { width: 85px; font-size: 12px; color: #888; text-align: right; padding-right: 10px; padding-top: 3px; }
+  .tl-item .d { width: 12px; height: 12px; border-radius: 50%; margin: 5px 8px 0 0; flex-shrink: 0; }
+  .tl-item .c { background: white; padding: 10px 14px; border-radius: 6px; flex: 1; font-size: 13px; }
+  .tl-item .c .tt { font-weight: bold; }
+  .tl-item .c .dd { font-size: 12px; color: #666; margin-top: 3px; }
+  .alert-box { background: #fff5f5; border: 2px solid #e74c3c; border-radius: 8px; padding: 18px; margin: 18px 0; }
+  .alert-box h3 { color: #e74c3c; margin-top: 0; font-size: 15px; }
+  .evidence { background: #f8f8f8; border-left: 3px solid #3498db; padding: 10px 14px; margin: 10px 0; font-size: 13px; border-radius: 0 6px 6px 0; }
+  .evidence .tag { display: inline-block; background: #3498db; color: white; font-size: 10px; padding: 2px 6px; border-radius: 3px; margin-right: 5px; }
+  .badge { display: inline-block; padding: 2px 7px; border-radius: 3px; font-size: 10px; font-weight: bold; color: white; }
+  .badge-r { background: #e74c3c; }
+  .badge-g { background: #27ae60; }
+  .conclusion-box { background: white; border: 3px solid #e74c3c; border-radius: 10px; padding: 25px; margin: 25px 0; }
+  .wl { list-style: none; }
+  .wl li { padding: 6px 10px; margin-bottom: 4px; border-radius: 4px; font-size: 13px; }
+  .wl li.sc { background: #ffebee; border-left: 3px solid #e74c3c; }
+  .wl li.si { background: #e8f5e9; border-left: 3px solid #27ae60; }
+  .wl li .meta { display: block; color: #888; font-size: 11px; margin-top: 2px; }
+  .footer { text-align: center; color: #999; font-size: 11px; padding: 20px 0; border-top: 1px solid #ddd; margin-top: 30px; }
+</style>
+</head>
+<body>
+<div class="cover">
+  <h1>DJI Matrice 350 RTK 飞行事故分析报告</h1>
+  <h2>2026/06/25 | 低电量迫降失败→电池耗尽→炸机 | 遥控器断连 95% | 硬件故障: 1项</h2>
+  <div class="verdict">判定结果：低电量迫降 → 时间缺口 → 电池耗尽 → 炸机</div>
+  <div class="meta">飞行器 SN: 1581F6GKB23B4004 | RC SN: 4LGZLAT007024P<br>DJI Pilot v14.3.0 | 日志来源: .txt飞行记录 (API Key解密)</div>
+</div>
+
+<h2>一、飞行概况</h2>
+<div class="grid">
+  <div class="card"><div class="lab">飞行日期</div><div class="val">2026/06/25</div></div>
+  <div class="card"><div class="lab">实际起飞时间</div><div class="val" style="font-size:14px;">2026-06-25 09:58:26</div></div>
+  <div class="card"><div class="lab">记录结束时间</div><div class="val" style="font-size:14px;">2026-06-25 10:24:52</div></div>
+  <div class="card"><div class="lab">记录时长</div><div class="val">26.4 <span class="unit">分钟</span></div></div>
+  <div class="card"><div class="lab">最大高度</div><div class="val">730 <span class="unit">m</span></div></div>
+  <div class="card"><div class="lab">最大水平速度</div><div class="val">16.3 <span class="unit">m/s</span></div></div>
+  <div class="card"><div class="lab">最大垂直速度</div><div class="val">3.2 <span class="unit">m/s</span></div></div>
+  <div class="card"><div class="lab">飞行总距离</div><div class="val">9.83 <span class="unit">km</span></div></div>
+  <div class="card"><div class="lab">拍摄照片</div><div class="val">370 <span class="unit">张</span></div></div>
+  <div class="card"><div class="lab">视频录制时长</div><div class="val">0.0 秒</div></div>
+  <div class="card w"><div class="lab">返航高度设置</div><div class="val">350 <span class="unit">m</span></div></div>
+  <div class="card c"><div class="lab">日志结束状态</div><div class="val red">未着陆 &middot; 403m</div></div>
+</div>
+<div class="grid">
+  <div class="card"><div class="lab">起飞点(Home)</div><div class="val" style="font-size:13px;">22.643078&deg;N, 114.412584&deg;E</div></div>
+  <div class="card c"><div class="lab">最后记录位置</div><div class="val red" style="font-size:13px;">22.669906&deg;N, 114.442633&deg;E</div><div class="sub" style="color:#e74c3c;">距起飞点4290m &middot; 高度403m &middot; 电池14%</div></div>
+</div>
+
+<h2>一·A、飞控设置（失联/失控保护）</h2>
+<div class="grid">
+  <div class="card w"><div class="lab">失联保护动作（失控保护 / RC断连应对）</div><div class="val" style="font-size:15px;color:#2e86de;">返航（失联自动返航）</div><div class="sub">遥控器信号丢失/失控时飞行器的预设应对动作（来源：MCParams.failSafeProtection）</div></div>
+  <div class="card"><div class="lab">视觉定位(MVO)</div><div class="val">开启</div></div>
+  <div class="card"><div class="lab">智能避障</div><div class="val">开启</div></div>
+  <div class="card"><div class="lab">用户避障</div><div class="val">开启</div></div>
+  <div class="card"><div class="lab">低电量自动返航（行为检测）</div><div class="val" style="font-size:15px;color:#27ae60">已触发低电量自动返航（电量 42% 时自动返航，固件此前已报低电量告警）</div><div class="sub">日志不存储该开关，依据固件低电量告警与飞行行为推断是否触发低电量自动返航(GoHome)（DJI智能低电返航按距离/高度动态计算触发电量）。全程最低电量 14%</div></div>
+</div>
+
+<h2>二、FlightAction 变更 — 核心证据</h2>
+<table>
+  <tr><th>时间</th><th>飞行动作</th><th>飞行指令</th><th>飞行状态</th><th>电池</th><th>高度</th><th>电压</th></tr>
+  <tr><td>09:58:27</td><td><b>航线任务</b></td><td>&mdash;</td><td>引擎启动</td><td>98%</td><td>0m</td><td>50.5V</td></tr>
+<tr class="hl"><td>10:22:30</td><td><b>自动返航</b> <span class="rth-tag" style="background:#e74c3c;color:#fff;font-size:11px;padding:0 5px;border-radius:3px;margin-left:4px;white-space:nowrap;">低电量自动返航</span></td><td>返航</td><td>返航</td><td>42%</td><td>669m</td><td>43.2V</td></tr>
+<tr class="hl-cancel"><td>10:23:03</td><td><b>失联返航</b> <span class="rth-tag" style="background:#95a5a6;color:#fff;font-size:11px;padding:0 5px;border-radius:3px;margin-left:4px;white-space:nowrap;">放弃/取消返航</span></td><td>放弃返航</td><td>返航</td><td>42%</td><td>671m</td><td>43.2V</td></tr>
+<tr class="hl"><td>10:24:04</td><td><b>智能低电降落</b> <span class="rth-tag" style="background:#d35400;color:#fff;font-size:11px;padding:0 5px;border-radius:3px;margin-left:4px;white-space:nowrap;">强制降落（事件链收尾）</span></td><td>返航</td><td>自动降落</td><td>20%</td><td>547m</td><td>41.8V</td></tr>
+
+</table>
+<div style="margin:10px 0;padding:9px 12px;background:#eaf4fc;border:1px solid #bcdffb;border-radius:6px;font-size:12.5px;line-height:1.6;color:#1a5276;">
+<b>&#128161; 三列字段含义：</b><br>
+&bull; <b>飞行动作 (flightAction)</b>：当前正在执行的<b>具体动作</b>（如 失联返航 / 自动返航 / 智能降落）。<br>
+&bull; <b>飞行指令 (flycCommand)</b>：飞控下达的<b>命令</b>（如 GoHome 开始返航、DropGoHome 取消返航就地降落）。<br>
+&bull; <b>飞行状态 (flycState)</b>：飞控<b>宏观状态机</b>（如 GoHome 返航模式、AutoLanding 降落模式）。<br>
+<span style="color:#2874a6;">三者分别描述"在干什么动作 / 收到什么命令 / 处于什么模式"，可能不一致（例如指令已取消返航，但状态仍处返航模式）。详见下方"二·B、返航事件分析"说明框。</span>
+</div>
+<div class="evidence"><span class="tag">E_H1</span> 【警告级故障】电压异常警告 @ 10:22:30，持续400帧 — 电池电压低于安全阈值(43.155V)，电量42%<br><span style="font-size:11px;color:#888;">数据来源: OSD/BATTERY 标志位 (OSD.voltage_warning)</span></div>
+<div class="evidence"><span class="tag">E_A2</span> flightAction 变为 OutOfControlGoHome（失联返航），flycCommand 变为 DropGoHome —— 失联返航过程中返航指令被放弃<br><span style="font-size:11px;color:#888;">数据来源: OSD.flightAction + OSD.flycCommand</span></div>
+<div class="evidence"><span class="tag">E_A3</span> flightAction 变为 SmartPowerLanding/AutoLanding —— 低电量强制降落模式触发，原地下降<br><span style="font-size:11px;color:#888;">数据来源: OSD.flightAction</span></div>
+<div class="evidence"><span class="tag">E_S4</span> 日志最后帧 isOnGround=false, isMotorOn=true —— 飘行器仍在空中(402.7m)，未着陆<br><span style="font-size:11px;color:#888;">数据来源: OSD 标志(最后帧)</span></div>
+<div class="evidence"><span class="tag">E_R5</span> 遥控器信号断连比例 95% —— 操作员全程无法干预<br><span style="font-size:11px;color:#888;">数据来源: RC.downlinkSignal/uplinkSignal</span></div>
+<div class="evidence"><span class="tag">E_B6</span> 电压异常: 14%电量时电压41.6V(3.466V/cell)，低于安全值<br><span style="font-size:11px;color:#888;">数据来源: OSD.voltageWarning + BATTERY.voltage</span></div>
+<div class="evidence"><span class="tag">E_B7</span> 降落阶段消耗速率 7.4%/min，是航线飞行 2.3%/min 的 3.2 倍<br><span style="font-size:11px;color:#888;">数据来源: BATTERY.chargeLevel 变化</span></div>
+<div class="evidence"><span class="tag">E_B8</span> 时间缺口: 降落需2.2min，电池剩余1.9min，缺口-0.4min<br><span style="font-size:11px;color:#888;">数据来源: 计算推算</span></div>
+<div class="evidence"><span class="tag">E_B9</span> 电池预计在距地面约64m处耗尽 -> 电机停转 -> 自由坠落<br><span style="font-size:11px;color:#888;">数据来源: 计算推算</span></div>
+
+
+<!-- 返航事件精细分类 -->
+<h2>二·B、返航事件分析</h2>
+<table style="width:100%;border-collapse:collapse;margin:10px 0;">
+  <tr><th style="background:#2c3e50;color:#fff;padding:8px 10px;font-size:12px;">时间</th><th style="background:#2c3e50;color:#fff;padding:8px 10px;font-size:12px;">返航类型</th><th style="background:#2c3e50;color:#fff;padding:8px 10px;font-size:12px;">详情</th><th style="background:#2c3e50;color:#fff;padding:8px 10px;font-size:12px;">电量</th><th style="background:#2c3e50;color:#fff;padding:8px 10px;font-size:12px;">高度</th><th style="background:#2c3e50;color:#fff;padding:8px 10px;font-size:12px;">原因</th></tr>
+  <tr style="border-bottom:1px solid #eee;"><td style="padding:8px 10px;font-size:13px;">10:22:30</td><td style="padding:8px 10px;font-size:13px;"><span style="color:#e74c3c;font-weight:bold;">&#9888; &#128267; 低电量自动返航（触发电量 42%）</span></td><td style="padding:8px 10px;font-size:13px;">自动返航 / 返航</td><td style="padding:8px 10px;font-size:13px;">42%</td><td style="padding:8px 10px;font-size:13px;">669m</td><td style="padding:8px 10px;font-size:13px;"><span style="color:#aaa;font-size:12px;">—</span></td></tr>
+  <tr style="border-bottom:1px solid #eee;"><td style="padding:8px 10px;font-size:13px;">10:23:03</td><td style="padding:8px 10px;font-size:13px;"><span style="color:#95a5a6;font-weight:bold;">&#10060; 失联返航中放弃/取消返航</span></td><td style="padding:8px 10px;font-size:13px;">失联返航 / 放弃返航</td><td style="padding:8px 10px;font-size:13px;">42%</td><td style="padding:8px 10px;font-size:13px;">671m</td><td style="padding:8px 10px;font-size:13px;"><div style="font-size:12px;color:#c0392b;line-height:1.4;">低电量自动返航已执行33秒后，遥控器信号丢失，飞控切入失联保护模式（OutOfControlGoHome）。当时电量仍仅42%。<span style='color:#d35400;font-weight:bold;'>⚡ 注意：42%&rarr;20%（仅0.1秒内，固件百分比校准跳变，非真实消耗）</span>。飞控判断不足以完成返航，遂放弃返航（DropGoHome）转入强制降落，随后转入低电量强制降落（智能低电降落）。注：这并非与'低电量自动返航'矛盾，而是同一事件的连续演进——返航途中RC断连+电量不足导致飞控放弃返航改迫降。</div></td></tr>
+  <tr style="border-bottom:1px solid #eee;"><td style="padding:8px 10px;font-size:13px;">10:24:04</td><td style="padding:8px 10px;font-size:13px;"><span style="color:#d35400;font-weight:bold;">&#128682; 低电量智能强制降落</span></td><td style="padding:8px 10px;font-size:13px;">智能低电降落 / 返航</td><td style="padding:8px 10px;font-size:13px;">20%</td><td style="padding:8px 10px;font-size:13px;">547m</td><td style="padding:8px 10px;font-size:13px;"><div style="font-size:12px;color:#c0392b;line-height:1.4;">返航事件链最终收尾：转入智能低电降落（电量20%），开始原地下降。电量已降至危险低值(20%)，飞控强制接管并执行降落——此前的'放弃返航'后，飞控最终以强制降落结束本次飞行</div></td></tr>
+</table>
+<div style="margin:10px 0;padding:10px 12px;background:#fff8e1;border:1px solid #ffe082;border-radius:6px;font-size:12.5px;line-height:1.6;color:#7a5c00;">
+<b>&#128161; 关于"飞行指令=放弃返航，飞行状态=返航"的说明：</b><br>
+DJI 固件记录的三列字段含义不同，并非矛盾：<br>
+&bull; <b>飞行动作 (flightAction)</b>：当前<b>具体动作</b>，如 <code>OutOfControlGoHome</code>（失联保护下的返航动作）。<br>
+&bull; <b>飞行指令 (flycCommand)</b>：飞控下达的<b>命令</b>，<code>DropGoHome</code> = "放弃原返航目标、就地降落"，并非"退出返航模式"。<br>
+&bull; <b>飞行状态 (flycState)</b>：飞控<b>宏观状态机</b>，<code>GoHome</code> = 仍处返航模式（失联返航本身就是返航的一种）。<br>
+<span style="color:#b8860b;">结论：指令"放弃"表示不再飞回起飞点，但飞控仍以"返航模式"管理飞行器直至电量耗尽转入强制降落（SmartPowerLanding），所以会看到"指令=放弃返航，状态=返航"并存的现象，属正常固件行为。</span>
+</div>
+<div style="margin-top:8px;font-size:13px;color:#555;">返航事件汇总：<span style="color:#e74c3c;">低电量自动返航（触发电量 42%）&times;1</span> · <span style="color:#95a5a6;">失联返航中放弃/取消返航&times;1</span> · <span style="color:#d35400;">低电量智能强制降落&times;1</span></div>
+
+
+<!-- 数据完整性：缺口 & 电量跳变 -->
+<h2>二·C、数据完整性核查</h2>
+<div style="margin:10px 0;">
+<h3 style="font-size:14px;color:#8e44ad;margin:10px 0 6px;">&#9888; 日志数据缺口（中间缺失记录，影响可信度）</h3>
+<table style="width:100%;border-collapse:collapse;">
+  <tr><th style="background:#8e44ad;color:#fff;padding:6px 8px;font-size:12px;">缺口起</th><th style="background:#8e44ad;color:#fff;padding:6px 8px;font-size:12px;">缺口止</th><th style="background:#8e44ad;color:#fff;padding:6px 8px;font-size:12px;">缺失时长</th><th style="background:#8e44ad;color:#fff;padding:6px 8px;font-size:12px;">缺口前状态</th><th style="background:#8e44ad;color:#fff;padding:6px 8px;font-size:12px;">缺口前电量</th><th style="background:#8e44ad;color:#fff;padding:6px 8px;font-size:12px;">恢复后状态/高度</th></tr>
+  <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;font-size:12px;">10:00:53</td><td style="padding:6px 8px;font-size:12px;">10:01:03</td><td style="padding:6px 8px;font-size:12px;color:#8e44ad;font-weight:bold;">10s</td><td style="padding:6px 8px;font-size:12px;">航线任务</td><td style="padding:6px 8px;font-size:12px;">89%</td><td style="padding:6px 8px;font-size:12px;">航线任务 @ 453m</td></tr>
+  <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;font-size:12px;">10:02:27</td><td style="padding:6px 8px;font-size:12px;">10:02:33</td><td style="padding:6px 8px;font-size:12px;color:#8e44ad;font-weight:bold;">6s</td><td style="padding:6px 8px;font-size:12px;">航线任务</td><td style="padding:6px 8px;font-size:12px;">83%</td><td style="padding:6px 8px;font-size:12px;">航线任务 @ 642m</td></tr>
+  <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;font-size:12px;">10:04:57</td><td style="padding:6px 8px;font-size:12px;">10:05:16</td><td style="padding:6px 8px;font-size:12px;color:#8e44ad;font-weight:bold;">19s</td><td style="padding:6px 8px;font-size:12px;">航线任务</td><td style="padding:6px 8px;font-size:12px;">76%</td><td style="padding:6px 8px;font-size:12px;">航线任务 @ 629m</td></tr>
+  <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;font-size:12px;">10:08:13</td><td style="padding:6px 8px;font-size:12px;">10:08:16</td><td style="padding:6px 8px;font-size:12px;color:#8e44ad;font-weight:bold;">3s</td><td style="padding:6px 8px;font-size:12px;">航线任务</td><td style="padding:6px 8px;font-size:12px;">66%</td><td style="padding:6px 8px;font-size:12px;">航线任务 @ 650m</td></tr>
+  <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;font-size:12px;">10:09:09</td><td style="padding:6px 8px;font-size:12px;">10:10:08</td><td style="padding:6px 8px;font-size:12px;color:#8e44ad;font-weight:bold;">58s</td><td style="padding:6px 8px;font-size:12px;">航线任务</td><td style="padding:6px 8px;font-size:12px;">64%</td><td style="padding:6px 8px;font-size:12px;">航线任务 @ 716m</td></tr>
+  <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;font-size:12px;">10:10:16</td><td style="padding:6px 8px;font-size:12px;">10:10:49</td><td style="padding:6px 8px;font-size:12px;color:#8e44ad;font-weight:bold;">33s</td><td style="padding:6px 8px;font-size:12px;">航线任务</td><td style="padding:6px 8px;font-size:12px;">60%</td><td style="padding:6px 8px;font-size:12px;">航线任务 @ 693m</td></tr>
+  <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;font-size:12px;">10:12:31</td><td style="padding:6px 8px;font-size:12px;">10:13:19</td><td style="padding:6px 8px;font-size:12px;color:#8e44ad;font-weight:bold;">47s</td><td style="padding:6px 8px;font-size:12px;">航线任务</td><td style="padding:6px 8px;font-size:12px;">54%</td><td style="padding:6px 8px;font-size:12px;">航线任务 @ 521m</td></tr>
+  <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;font-size:12px;">10:14:49</td><td style="padding:6px 8px;font-size:12px;">10:14:57</td><td style="padding:6px 8px;font-size:12px;color:#8e44ad;font-weight:bold;">7s</td><td style="padding:6px 8px;font-size:12px;">航线任务</td><td style="padding:6px 8px;font-size:12px;">46%</td><td style="padding:6px 8px;font-size:12px;">航线任务 @ 686m</td></tr>
+  <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;font-size:12px;">10:14:58</td><td style="padding:6px 8px;font-size:12px;">10:15:08</td><td style="padding:6px 8px;font-size:12px;color:#8e44ad;font-weight:bold;">10s</td><td style="padding:6px 8px;font-size:12px;">航线任务</td><td style="padding:6px 8px;font-size:12px;">46%</td><td style="padding:6px 8px;font-size:12px;">航线任务 @ 704m</td></tr>
+  <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;font-size:12px;">10:15:14</td><td style="padding:6px 8px;font-size:12px;">10:15:21</td><td style="padding:6px 8px;font-size:12px;color:#8e44ad;font-weight:bold;">7s</td><td style="padding:6px 8px;font-size:12px;">航线任务</td><td style="padding:6px 8px;font-size:12px;">44%</td><td style="padding:6px 8px;font-size:12px;">航线任务 @ 718m</td></tr>
+  <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;font-size:12px;">10:15:57</td><td style="padding:6px 8px;font-size:12px;">10:22:30</td><td style="padding:6px 8px;font-size:12px;color:#8e44ad;font-weight:bold;">393s</td><td style="padding:6px 8px;font-size:12px;">航线任务</td><td style="padding:6px 8px;font-size:12px;">42%</td><td style="padding:6px 8px;font-size:12px;">自动返航 @ 669m</td></tr>
+  <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;font-size:12px;">10:22:30</td><td style="padding:6px 8px;font-size:12px;">10:22:41</td><td style="padding:6px 8px;font-size:12px;color:#8e44ad;font-weight:bold;">11s</td><td style="padding:6px 8px;font-size:12px;">自动返航</td><td style="padding:6px 8px;font-size:12px;">42%</td><td style="padding:6px 8px;font-size:12px;">自动返航 @ 671m</td></tr>
+  <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;font-size:12px;">10:22:41</td><td style="padding:6px 8px;font-size:12px;">10:23:03</td><td style="padding:6px 8px;font-size:12px;color:#8e44ad;font-weight:bold;">22s</td><td style="padding:6px 8px;font-size:12px;">自动返航</td><td style="padding:6px 8px;font-size:12px;">42%</td><td style="padding:6px 8px;font-size:12px;">失联返航 @ 671m</td></tr>
+  <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;font-size:12px;">10:23:04</td><td style="padding:6px 8px;font-size:12px;">10:24:04</td><td style="padding:6px 8px;font-size:12px;color:#8e44ad;font-weight:bold;">59s</td><td style="padding:6px 8px;font-size:12px;">失联返航</td><td style="padding:6px 8px;font-size:12px;">20%</td><td style="padding:6px 8px;font-size:12px;">智能低电降落 @ 547m</td></tr>
+  <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;font-size:12px;">10:24:32</td><td style="padding:6px 8px;font-size:12px;">10:24:43</td><td style="padding:6px 8px;font-size:12px;color:#8e44ad;font-weight:bold;">10s</td><td style="padding:6px 8px;font-size:12px;">智能低电降落</td><td style="padding:6px 8px;font-size:12px;">15%</td><td style="padding:6px 8px;font-size:12px;">智能低电降落 @ 431m</td></tr>
+</table>
+<p style="font-size:12px;color:#888;margin:4px 0 0;">合计 15 处数据缺口；缺口期间无人机真实状态未知，相关判断（如返航/降落）仅能依据缺口前后数据推断。</p>
+<h3 style="font-size:14px;color:#d35400;margin:12px 0 6px;">&#9888; 电量异常跳变（疑似固件百分比校准，非真实消耗）</h3>
+<table style="width:100%;border-collapse:collapse;">
+  <tr><th style="background:#d35400;color:#fff;padding:6px 8px;font-size:12px;">时刻</th><th style="background:#d35400;color:#fff;padding:6px 8px;font-size:12px;">变化</th><th style="background:#d35400;color:#fff;padding:6px 8px;font-size:12px;">幅度</th><th style="background:#d35400;color:#fff;padding:6px 8px;font-size:12px;">耗时</th><th style="background:#d35400;color:#fff;padding:6px 8px;font-size:12px;">高度</th></tr>
+  <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;font-size:12px;">10:23:04</td><td style="padding:6px 8px;font-size:12px;">42% &rarr; 20%</td><td style="padding:6px 8px;font-size:12px;color:#d35400;font-weight:bold;">骤降 22%</td><td style="padding:6px 8px;font-size:12px;">0.1s</td><td style="padding:6px 8px;font-size:12px;">671m</td></tr>
+</table>
+<p style="font-size:12px;color:#888;margin:4px 0 0;">电量在极短时间内大幅跳变（高度未变），属固件对百分比显示的重校准，并非电池真实放电；用时长/速率推算续航时请以校准后的数值为准。</p>
+</div>
+
+
+<h2>三、飞行时间线</h2>
+<div class="tl">
+  <div class="tl-item"><div class="t">09:58:26</div><div class="d" style="background:#f39c12;"></div><div class="c"><div class="tt">&#8505; 飞行模式切换至：引擎启动</div><div class="dd">高度0m &middot; 电池0%</div></div></div>
+<div class="tl-item"><div class="t">09:58:27</div><div class="d" style="background:#4ecdc4;"></div><div class="c"><div class="tt">航线任务</div><div class="dd">电池98% &middot; 高度0m &middot; 引擎启动</div></div></div>
+<div class="tl-item"><div class="t">09:58:30</div><div class="d" style="background:#f39c12;"></div><div class="c"><div class="tt">&#8505; 返航点已记录，返航高度： 350.0 m</div><div class="dd">高度0m &middot; 电池98%</div></div></div>
+<div class="tl-item"><div class="t">09:58:31</div><div class="d" style="background:#f39c12;"></div><div class="c"><div class="tt">&#8505; 飞行模式切换至：GPS航点</div><div class="dd">高度1m &middot; 电池98%</div></div></div>
+<div class="tl-item"><div class="t">09:58:43</div><div class="d" style="background:#e74c3c;"></div><div class="c"><div class="tt">&#9888; 遥控器信号干扰较强</div><div class="dd">高度34m &middot; 电池97%</div></div></div>
+<div class="tl-item"><div class="t">09:58:50</div><div class="d" style="background:#e74c3c;"></div><div class="c"><div class="tt">&#9888; 飞行器侧干扰较强</div><div class="dd">高度57m &middot; 电池97%</div></div></div>
+<div class="tl-item"><div class="t">09:58:53</div><div class="d" style="background:#e74c3c;"></div><div class="c"><div class="tt">&#9888; 网络/LTE信号弱，请谨慎飞行</div><div class="dd">高度65m &middot; 电池97%</div></div></div>
+<div class="tl-item"><div class="t">09:59:11</div><div class="d" style="background:#e74c3c;"></div><div class="c"><div class="tt">&#9888; 图传信号微弱</div><div class="dd">高度119m &middot; 电池96%</div></div></div>
+<div class="tl-item"><div class="t">09:59:12</div><div class="d" style="background:#e74c3c;"></div><div class="c"><div class="tt">&#9888; 请调整遥控器朝向飞行器</div><div class="dd">高度121m &middot; 电池95%</div></div></div>
+<div class="tl-item"><div class="t">09:59:19</div><div class="d" style="background:#e74c3c;"></div><div class="c"><div class="tt">&#9888; 信号断连 持续75秒</div><div class="dd">高度142m &middot; 电池95%</div></div></div>
+<div class="tl-item"><div class="t">09:59:34</div><div class="d" style="background:#f39c12;"></div><div class="c"><div class="tt">&#8505; 标定数据过期，请重新标定</div><div class="dd">高度187m &middot; 电池94%</div></div></div>
+<div class="tl-item"><div class="t">10:00:34</div><div class="d" style="background:#e74c3c;"></div><div class="c"><div class="tt">&#9888; 信号断连 持续208秒</div><div class="dd">高度368m &middot; 电池90%</div></div></div>
+<div class="tl-item"><div class="t">10:04:02</div><div class="d" style="background:#e74c3c;"></div><div class="c"><div class="tt">&#9888; 信号断连 持续84秒</div><div class="dd">高度642m &middot; 电池78%</div></div></div>
+<div class="tl-item"><div class="t">10:04:57</div><div class="d" style="background:#8e44ad;"></div><div class="c"><div class="tt">&#9888; 数据缺口（日志缺失 19 秒）</div><div class="dd">缺口前：航线任务 76%→76% &middot; 缺口后恢复：航线任务 @ 高度629m</div></div></div>
+<div class="tl-item"><div class="t">10:05:20</div><div class="d" style="background:#f39c12;"></div><div class="c"><div class="tt">&#8505; 云台限位</div><div class="dd">高度615m &middot; 电池74%</div></div></div>
+<div class="tl-item"><div class="t">10:05:25</div><div class="d" style="background:#e74c3c;"></div><div class="c"><div class="tt">&#9888; 信号断连 持续28秒</div><div class="dd">高度600m &middot; 电池74%</div></div></div>
+<div class="tl-item"><div class="t">10:05:54</div><div class="d" style="background:#e74c3c;"></div><div class="c"><div class="tt">&#9888; 信号断连 持续52秒</div><div class="dd">高度526m &middot; 电池73%</div></div></div>
+<div class="tl-item"><div class="t">10:06:46</div><div class="d" style="background:#e74c3c;"></div><div class="c"><div class="tt">&#9888; 信号断连 持续63秒</div><div class="dd">高度523m &middot; 电池71%</div></div></div>
+<div class="tl-item"><div class="t">10:07:49</div><div class="d" style="background:#e74c3c;"></div><div class="c"><div class="tt">&#9888; 信号断连 持续238秒</div><div class="dd">高度684m &middot; 电池68%</div></div></div>
+<div class="tl-item"><div class="t">10:09:09</div><div class="d" style="background:#8e44ad;"></div><div class="c"><div class="tt">&#9888; 数据缺口（日志缺失 58 秒）</div><div class="dd">缺口前：航线任务 64%→64% &middot; 缺口后恢复：航线任务 @ 高度716m</div></div></div>
+<div class="tl-item"><div class="t">10:10:16</div><div class="d" style="background:#8e44ad;"></div><div class="c"><div class="tt">&#9888; 数据缺口（日志缺失 33 秒）</div><div class="dd">缺口前：航线任务 60%→60% &middot; 缺口后恢复：航线任务 @ 高度693m</div></div></div>
+<div class="tl-item"><div class="t">10:11:47</div><div class="d" style="background:#e74c3c;"></div><div class="c"><div class="tt">&#9888; 信号断连 持续124秒</div><div class="dd">高度615m &middot; 电池56%</div></div></div>
+<div class="tl-item"><div class="t">10:12:31</div><div class="d" style="background:#8e44ad;"></div><div class="c"><div class="tt">&#9888; 数据缺口（日志缺失 47 秒）</div><div class="dd">缺口前：航线任务 54%→54% &middot; 缺口后恢复：航线任务 @ 高度521m</div></div></div>
+<div class="tl-item"><div class="t">10:13:31</div><div class="d" style="background:#e74c3c;"></div><div class="c"><div class="tt">&#9888; 电量不足，请尽快返航</div><div class="dd">高度519m &middot; 电池51%</div></div></div>
+<div class="tl-item"><div class="t">10:13:52</div><div class="d" style="background:#e74c3c;"></div><div class="c"><div class="tt">&#9888; 信号断连 持续116秒</div><div class="dd">高度576m &middot; 电池50%</div></div></div>
+<div class="tl-item"><div class="t">10:15:48</div><div class="d" style="background:#e74c3c;"></div><div class="c"><div class="tt">&#9888; 信号断连 持续544秒</div><div class="dd">高度680m &middot; 电池42%</div></div></div>
+<div class="tl-item"><div class="t">10:15:57</div><div class="d" style="background:#8e44ad;"></div><div class="c"><div class="tt">&#9888; 数据缺口（日志缺失 393 秒）</div><div class="dd">缺口前：航线任务 42%→42% &middot; 缺口后恢复：自动返航 @ 高度669m</div></div></div>
+<div class="tl-item"><div class="t">10:22:30</div><div class="d" style="background:#f39c12;"></div><div class="c"><div class="tt">自动返航</div><div class="dd">电池42% &middot; 高度669m &middot; 返航</div></div></div>
+<div class="tl-item"><div class="t">10:22:30</div><div class="d" style="background:#e74c3c;"></div><div class="c"><div class="tt">&#9888; 电压异常警告</div><div class="dd">电池42% &middot; 电压43.2V &middot; 高度669m</div></div></div>
+<div class="tl-item"><div class="t">10:22:30</div><div class="d" style="background:#8e44ad;"></div><div class="c"><div class="tt">&#9888; 数据缺口（日志缺失 11 秒）</div><div class="dd">缺口前：自动返航 42%→42% &middot; 缺口后恢复：自动返航 @ 高度671m</div></div></div>
+<div class="tl-item"><div class="t">10:22:41</div><div class="d" style="background:#8e44ad;"></div><div class="c"><div class="tt">&#9888; 数据缺口（日志缺失 22 秒）</div><div class="dd">缺口前：自动返航 42%→42% &middot; 缺口后恢复：失联返航 @ 高度671m</div></div></div>
+<div class="tl-item"><div class="t">10:23:03</div><div class="d" style="background:#e74c3c;"></div><div class="c"><div class="tt">失联返航</div><div class="dd">电池42% &middot; 高度671m &middot; 返航</div></div></div>
+<div class="tl-item"><div class="t">10:23:04</div><div class="d" style="background:#d35400;"></div><div class="c"><div class="tt">&#9888; 电量骤降（42% → 20%，22% / 0.1s）</div><div class="dd">疑似固件百分比校准，非真实消耗 &middot; 高度671m</div></div></div>
+<div class="tl-item"><div class="t">10:23:04</div><div class="d" style="background:#8e44ad;"></div><div class="c"><div class="tt">&#9888; 数据缺口（日志缺失 59 秒）</div><div class="dd">缺口前：失联返航 20%→20% &middot; 缺口后恢复：智能低电降落 @ 高度547m</div></div></div>
+<div class="tl-item"><div class="t">10:24:04</div><div class="d" style="background:#e74c3c;"></div><div class="c"><div class="tt">智能低电降落</div><div class="dd">电池20% &middot; 高度547m &middot; 自动降落</div></div></div>
+<div class="tl-item"><div class="t">10:24:32</div><div class="d" style="background:#8e44ad;"></div><div class="c"><div class="tt">&#9888; 数据缺口（日志缺失 10 秒）</div><div class="dd">缺口前：智能低电降落 15%→15% &middot; 缺口后恢复：智能低电降落 @ 高度431m</div></div></div>
+
+</div>
+
+<h2>四、遥控器信号断连分析</h2>
+<p style="color:#aab;font-size:13px;margin-bottom:12px;">&#8505; 以下数据为遥控器图传信号（RC.downlinkSignal/uplinkSignal），4G Dongle模块信号数据未被解析器支持</p>
+<div class="grid">
+  <div class="card c"><div class="lab">遥控器断连比例</div><div class="val red">95%</div><div class="sub">上下行均为0的帧占比</div></div>
+  <div class="card c"><div class="lab">断连帧数</div><div class="val red">8388</div><div class="sub">/ 8865 总帧</div></div>
+</div>
+<div style="margin:10px 0;padding:9px 12px;background:#fdeaea;border:1px solid #f5b7b1;border-radius:6px;font-size:12.5px;line-height:1.6;color:#922b21;">
+<b>&#9888; 关于"信号断连"与炸机的关系：</b><br>
+遥控器信号断连（RC downlink/uplink = 0）是常见现象，飞控会据此自动触发<b>失联保护返航</b>（失控保护动作）。<b>信号断连本身不等于炸机原因</b>——飞控通常会接管并尝试返航/降落。<br>
+是否真正导致炸机，取决于<b>断连时长、剩余电量、距起飞点距离、周边环境</b>等。需结合"二·B 返航事件分析"与"八、最终结论"综合判断。
+</div>
+
+<h2>五、电池分析</h2>
+<div class="grid">
+  <div class="card"><div class="lab">起飞电池</div><div class="val">98% <span class="unit">&middot; 50.49V</span></div><div class="sub">4.207V/cell &middot; 12S</div></div>
+  <div class="card c"><div class="lab">日志结束电池</div><div class="val red">14% <span class="unit">&middot; 41.59V</span></div><div class="sub" style="color:#e74c3c;">3.466V/cell</div></div>
+</div>
+<div class="grid">
+  <div class="card"><div class="lab">电芯数量</div><div class="val">12 节</div></div>
+  <div class="card w"><div class="lab">各电芯电压范围</div><div class="val" style="font-size:13px;">电芯1: 2.060~4.207 | 电芯2: 4.080~4.207 | 电芯3: 4.080~4.207 | 电芯4: 4.080~4.207 | 电芯5: 4.080~4.207 | 电芯6: 4.080~4.207 | 电芯7: 4.080~4.207 | 电芯8: 4.080~4.207 | 电芯9: 4.080~4.207 | 电芯10: 4.080~4.207 | 电芯11: 4.080~4.207 | 电芯12: 4.080~4.207</div><div class="sub">单位 V（全程 min~max）</div></div>
+  <div class="card c"><div class="lab">最大电芯压差</div><div class="val red">0.000 V</div><div class="sub" style="color:#e74c3c;">正常（阈值0.15V）</div></div>
+  <div class="card"><div class="lab">电池电流范围</div><div class="val">0.56~16.08 <span class="unit">A</span></div></div>
+  <div class="card"><div class="lab">电池温度范围</div><div class="val">26.9~38.7 <span class="unit">℃</span></div></div>
+</div>
+<div style="margin:10px 0;padding:9px 12px;background:#eafaf1;border:1px solid #abebc6;border-radius:6px;font-size:12.5px;line-height:1.6;color:#1e8449;">
+<b>&#128161; 关于"电芯压差"：</b><br>
+压差 = 全程记录中<b>最高电芯电压 − 最低电芯电压</b>。健康电池压差通常 &lt; 50mV（0.05V）；≥ 150mV（0.15V）视为超阈预警，可能影响放电均衡与续航。<br>
+各电芯电压在放电中略有差异属正常，差异越小越好；若某电芯全程异常（如骤升/骤降），多为该电芯老化或采样异常，需结合"六、硬件故障检测"判断。
+</div>
+<table>
+  <tr><th>阶段</th><th>时长</th><th>电量变化</th><th>消耗速率</th><th>评价</th></tr>
+  <tr><td>航线任务</td><td>1443s</td><td>98%&rarr;42%</td><td>2.3%/min</td><td><span class="badge badge-g">正常</span></td></tr>
+<tr><td>自动返航</td><td>33s</td><td>42%&rarr;42%</td><td>0.0%/min</td><td><span class="badge badge-g">正常</span></td></tr>
+<tr><td>失联返航</td><td>61s</td><td>42%&rarr;20%</td><td>21.6%/min</td><td><span class="badge badge-r">异常</span></td></tr>
+<tr><td>智能低电降落</td><td>48s</td><td>20%&rarr;14%</td><td>7.4%/min</td><td><span class="badge badge-r">异常</span></td></tr>
+
+</table>
+
+<h3 style="margin-top:18px;">电池健康评估</h3>
+<table style="border:1px solid #ddd;border-radius:8px;">
+  <tr><th style="width:120px;background:#f5f5f5;">指标</th><th style="width:320px;">实测</th><th>判断</th></tr>
+  <tr><td>电压放电曲线</td><td>98%&rarr;50.49V, 88%&rarr;48.44V, 78%&rarr;47.39V, 68%&rarr;46.03V, 58%&rarr;44.96V, 48%&rarr;43.43V, 20%&rarr;41.84V</td><td>平滑线性下降，20%时单芯3.49V/cell，是 LiPo 完全正常的曲线，无骤降、无塌陷</td></tr>
+  <tr><td>满电容量<br><small>fullCapacity</small></td><td>5820&sim;5953 mAh</td><td>基本等于设计容量，无容量衰减</td></tr>
+  <tr><td>电芯均衡</td><td>满电时各芯4.085V</td><td>均衡良好</td></tr>
+  <tr><td>电池温度</td><td>26.9&sim;38.7℃</td><td>正常范围</td></tr>
+</table>
+
+<h2>六、硬件故障检测分析</h2>
+<table>
+  <tr><th>标志</th><th>状态</th><th>说明</th></tr>
+  <tr><td>GPS可用</td><td><span class="badge badge-g">正常</span></td><td>GPS全程可用</td></tr>
+<tr><td>电机运行</td><td><span class="badge badge-g">正常</span></td><td>电机全程运行</td></tr>
+<tr><td>电机堵塞</td><td><span class="badge badge-g">正常</span></td><td>电机未堵塞</td></tr>
+<tr><td>IMU预热</td><td><span class="badge badge-g">正常</span></td><td>IMU预热完成</td></tr>
+<tr><td>加速度计</td><td><span class="badge badge-g">正常</span></td><td>加速度计正常</td></tr>
+<tr><td>气压计</td><td><span class="badge badge-g">正常</span></td><td>气压计正常</td></tr>
+<tr><td>指南针</td><td><span class="badge badge-g">正常</span></td><td>指南针正常</td></tr>
+<tr><td>振动</td><td><span class="badge badge-g">正常</span></td><td>无异常振动</td></tr>
+<tr><td>桨叶弹出</td><td><span class="badge badge-g">正常</span></td><td>无桨叶弹出</td></tr>
+<tr><td>电波错误</td><td><span class="badge badge-g">正常</span></td><td>无电波错误</td></tr>
+<tr><td>声波/视觉定位</td><td><span class="badge badge-g">正常</span></td><td>声波/视觉定位工作正常</td></tr>
+<tr><td>电机启动</td><td><span class="badge badge-g">正常</span></td><td>电机启动正常</td></tr>
+<tr><td>电压警告</td><td><span class="badge badge-r">异常</span></td><td>&#9888; 电压异常警告(@10:22:30)</td></tr>
+
+</table>
+<h3 style="color:#e74c3c;margin-top:16px;">&#9888; 检测到的硬件故障详细分析</h3>
+<div class="evidence" style="margin-bottom:8px;"><span class="badge" style="background:#f39c12;">警告</span> <b>电压异常警告</b> @ 10:22:30<br>电池电压低于安全阈值(43.155V)，电量42%<br><span style="font-size:11px;color:#888;">持续帧数: 400 &middot; 数据来源: OSD/BATTERY 标志位</span></div>
+
+
+<h2>七、告警汇总</h2>
+<h3>告警</h3>
+<ul class="wl">
+  <li class="sc">&#9888; 遥控器信号干扰较强（出现4次）<br><span class="meta">09:58:43 &middot; 电量97% &middot; 高度34m</span></li>
+<li class="sc">&#9888; 飞行器侧干扰较强<br><span class="meta">09:58:50 &middot; 电量97% &middot; 高度57m</span></li>
+<li class="sc">&#9888; 网络/LTE信号弱，请谨慎飞行（出现126次）<br><span class="meta">09:58:53 &middot; 电量97% &middot; 高度65m</span></li>
+<li class="sc">&#9888; 图传信号微弱<br><span class="meta">09:59:11 &middot; 电量96% &middot; 高度119m</span></li>
+<li class="sc">&#9888; 请调整遥控器朝向飞行器<br><span class="meta">09:59:12 &middot; 电量95% &middot; 高度121m</span></li>
+<li class="sc">&#9888; 电量不足，请尽快返航（出现3次）<br><span class="meta">10:13:31 &middot; 电量51% &middot; 高度519m</span></li>
+
+</ul>
+<h3>提示</h3>
+<ul class="wl">
+  <li class="si">&#8505; 飞行模式切换至：引擎启动<br><span class="meta">09:58:26 &middot; 电量0% &middot; 高度0m</span></li>
+<li class="si">&#8505; 飞行模式切换至：自动起飞<br><span class="meta">09:58:28 &middot; 电量98% &middot; 高度0m</span></li>
+<li class="si">&#8505; 返航点已记录，返航高度： 350.0 m<br><span class="meta">09:58:30 &middot; 电量98% &middot; 高度0m</span></li>
+<li class="si">&#8505; 飞行模式切换至：GPS航点<br><span class="meta">09:58:31 &middot; 电量98% &middot; 高度1m</span></li>
+<li class="si">&#8505; 标定数据过期，请重新标定（出现15次）<br><span class="meta">09:59:34 &middot; 电量94% &middot; 高度187m</span></li>
+<li class="si">&#8505; 云台限位（出现34次）<br><span class="meta">10:05:20 &middot; 电量74% &middot; 高度615m</span></li>
+<li class="si">&#8505; 飞行模式切换至：自动降落<br><span class="meta">10:24:04 &middot; 电量20% &middot; 高度547m</span></li>
+
+</ul>
+
+<h2>八、最终结论</h2>
+<div class="conclusion-box">
+  <h2 style="border-bottom-color:#e74c3c;">判定：<span style="color:#e74c3c;font-size:20px;">低电量迫降 → 时间缺口 → 电池耗尽 → 炸机</span></h2>
+  <h3>判定依据</h3>
+  <table>
+    <tr><th>#</th><th>证据</th><th>数据来源</th></tr>
+    <tr><td>E_H1</td><td>【警告级故障】电压异常警告 @ 10:22:30，持续400帧 — 电池电压低于安全阈值(43.155V)，电量42%</td><td>OSD/BATTERY 标志位 (OSD.voltage_warning)</td></tr><tr><td>E_A2</td><td>flightAction 变为 OutOfControlGoHome（失联返航），flycCommand 变为 DropGoHome —— 失联返航过程中返航指令被放弃</td><td>OSD.flightAction + OSD.flycCommand</td></tr><tr><td>E_A3</td><td>flightAction 变为 SmartPowerLanding/AutoLanding —— 低电量强制降落模式触发，原地下降</td><td>OSD.flightAction</td></tr><tr><td>E_S4</td><td>日志最后帧 isOnGround=false, isMotorOn=true —— 飘行器仍在空中(402.7m)，未着陆</td><td>OSD 标志(最后帧)</td></tr><tr><td>E_R5</td><td>遥控器信号断连比例 95% —— 操作员全程无法干预</td><td>RC.downlinkSignal/uplinkSignal</td></tr><tr><td>E_B6</td><td>电压异常: 14%电量时电压41.6V(3.466V/cell)，低于安全值</td><td>OSD.voltageWarning + BATTERY.voltage</td></tr><tr><td>E_B7</td><td>降落阶段消耗速率 7.4%/min，是航线飞行 2.3%/min 的 3.2 倍</td><td>BATTERY.chargeLevel 变化</td></tr><tr><td>E_B8</td><td>时间缺口: 降落需2.2min，电池剩余1.9min，缺口-0.4min</td><td>计算推算</td></tr><tr><td>E_B9</td><td>电池预计在距地面约64m处耗尽 -> 电机停转 -> 自由坠落</td><td>计算推算</td></tr>
+  </table>
+</div>
+
+<div class="footer">
+  本报告基于 DJI Pilot .txt飞行日志解析生成 (dji-log-parser v0.5.7 + DJI API Key解密)<br>
+  生成时间: 2026-07-13 22:02 &middot; 所有数据均来自原始日志，推算部分已标注
+</div>
+</body>
+</html>
